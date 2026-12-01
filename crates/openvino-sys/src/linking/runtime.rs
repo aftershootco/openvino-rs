@@ -20,6 +20,7 @@ macro_rules! link {
             library: libloading::Library,
             path: PathBuf,
             pub functions: Functions,
+            property_setters: $crate::properties::PropertySetters,
         }
         impl SharedLibrary {
             fn new(library: libloading::Library, path: PathBuf) -> Self {
@@ -27,6 +28,7 @@ macro_rules! link {
                     library,
                     path,
                     functions: Functions::default(),
+                    property_setters: $crate::properties::PropertySetters::default(),
                 }
             }
         }
@@ -40,6 +42,15 @@ macro_rules! link {
             F: FnOnce(&SharedLibrary) -> T,
         {
             LIBRARY.read().unwrap().as_ref().map(|library| f(&library))
+        }
+
+        // Stable Rust cannot forward arbitrary C varargs. Property setters use
+        // typed bridges and retain the library's read guard through the call.
+        pub(crate) fn with_property_setters<R>(
+            call: impl FnOnce(&$crate::properties::PropertySetters) -> R,
+        ) -> R {
+            with_library(|library| call(&library.property_setters))
+                .expect("an `openvino_c` shared library is not loaded on this thread")
         }
 
         // The set of functions loaded dynamically.
@@ -95,6 +106,8 @@ macro_rules! link {
 
                     let mut library = SharedLibrary::new(library?, path);
                     $(load::$name(&mut library);)+
+                    library.property_setters =
+                        $crate::properties::PropertySetters::load(&library.library);
                     Ok(library)
                 }
             }
