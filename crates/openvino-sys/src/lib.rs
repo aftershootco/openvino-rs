@@ -41,6 +41,9 @@ mod linking;
 mod generated;
 pub use generated::*;
 
+mod properties;
+pub use properties::{ov_compiled_model_set_property, ov_core_set_property};
+
 /// Contains extra utilities for finding and loading the OpenVINO shared libraries.
 pub mod library {
     use std::path::PathBuf;
@@ -59,11 +62,12 @@ pub mod library {
     ///
     /// [#167]: https://github.com/intel/openvino-rs/issues/167
     // use std::path::PathBuf;
+    #[cfg(feature = "runtime-linking")]
     use std::env;
 
     pub fn load() -> Result<(), String> {
-        // super::generated::load()?; // load symbols
-
+        #[cfg(feature = "runtime-linking")]
+        {
         // library filename depending on OS
         let libname = format!(
             "{}openvino_c{}",
@@ -93,6 +97,9 @@ pub mod library {
             .ok_or_else(|| "Could not find OpenVINO runtime library in app paths".to_string())?;
 
         super::generated::load_from(path.clone())?;
+        }
+        #[cfg(not(feature = "runtime-linking"))]
+        super::generated::load()?;
 
         let version = get_version()?;
         if is_pre_2025_1_version(&version) {
