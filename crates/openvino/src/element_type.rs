@@ -158,3 +158,41 @@ impl fmt::Display for ElementType {
         }
     }
 }
+
+/// Helper trait mapping Rust primitive types to their corresponding [`ElementType`].
+pub trait OpenVinoElement {
+    /// The [`ElementType`] corresponding to this Rust type.
+    const ELEMENT_TYPE: ElementType;
+}
+
+macro_rules! impl_openvino_element {
+    ($($t:ty => $et:expr),* $(,)?) => {
+        $(
+            impl OpenVinoElement for $t {
+                const ELEMENT_TYPE: ElementType = $et;
+            }
+        )*
+    };
+}
+
+impl_openvino_element!(
+    f32 => ElementType::F32,
+    f64 => ElementType::F64,
+    i32 => ElementType::I32,
+    i64 => ElementType::I64,
+    u8 => ElementType::U8,
+);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_openvino_element_mappings() {
+        assert_eq!(f32::ELEMENT_TYPE, ElementType::F32);
+        assert_eq!(f64::ELEMENT_TYPE, ElementType::F64);
+        assert_eq!(i32::ELEMENT_TYPE, ElementType::I32);
+        assert_eq!(i64::ELEMENT_TYPE, ElementType::I64);
+        assert_eq!(u8::ELEMENT_TYPE, ElementType::U8);
+    }
+}

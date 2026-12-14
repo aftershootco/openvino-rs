@@ -47,7 +47,7 @@ mod version;
 pub use crate::core::Core;
 pub use device_type::DeviceType;
 pub use dimension::Dimension;
-pub use element_type::ElementType;
+pub use element_type::{ElementType, OpenVinoElement};
 pub use error::{
     get_last_error_message, InferenceError, InferenceErrorKind, LoadingError, SetupError,
 };
