@@ -665,14 +665,6 @@ unsafe extern "C" {
     ) -> ov_status_e;
 }
 unsafe extern "C" {
-    #[doc = " @brief Sets properties for a device, acceptable keys can be found in ov_property_key_xxx.\n @ingroup ov_compiled_model_c_api\n @param compiled_model A pointer to the ov_compiled_model_t.\n @param ... variadic paramaters The format is <char *property_key, char* property_value>.\n Supported property key please see ov_property.h.\n @return Status code of the operation: OK(0) for success."]
-    pub fn ov_compiled_model_set_property(
-        compiled_model: *const ov_compiled_model_t,
-        property_key: *const ::std::os::raw::c_char,
-        property_value: *const ::std::os::raw::c_char
-    ) -> ov_status_e;
-}
-unsafe extern "C" {
     #[doc = " @brief Sets properties for a compiled model using an array of ov_property_t key/value pairs.\n Non-variadic alternative to ov_compiled_model_set_property(), compatible with all FFI callers.\n @ingroup ov_compiled_model_c_api\n @param compiled_model A pointer to the ov_compiled_model_t.\n @param properties     Array of ov_property_t key/value pairs.\n @param num_properties Number of entries in the properties array.\n @return Status code of the operation: OK(0) for success."]
     pub fn ov_compiled_model_set_properties(
         compiled_model: *const ov_compiled_model_t,
@@ -802,15 +794,6 @@ unsafe extern "C" {
         property_args_size: usize,
         compiled_model: *mut *mut ov_compiled_model_t,
         ...
-    ) -> ov_status_e;
-}
-unsafe extern "C" {
-    #[doc = " @brief Sets properties for a device, acceptable keys can be found in ov_property_key_xxx.\n @ingroup ov_core_c_api\n @param core A pointer to the ov_core_t instance.\n @param device_name Name of a device.\n @param ... variadic paramaters The format is <char* property_key, char* property_value>.\n Supported property key please see ov_property.h.\n @return Status code of the operation: OK(0) for success."]
-    pub fn ov_core_set_property(
-        core: *const ov_core_t,
-        device_name: *const ::std::os::raw::c_char,
-        property_key: *const ::std::os::raw::c_char,
-        property_value: *const ::std::os::raw::c_char
     ) -> ov_status_e;
 }
 unsafe extern "C" {

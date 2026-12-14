@@ -2,7 +2,6 @@ use crate::util::path_to_crates;
 use anyhow::{anyhow, ensure, Context, Result};
 use clap::{Args, ValueEnum};
 use openvino_finder::Linking;
-use regex::Regex;
 use std::fs::{File, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -62,19 +61,7 @@ impl CodegenCommand {
         let function_bindings =
             Self::generate_sys_function_bindings(&header_file, &include_directory)?;
 
-        // Runtime linking doesn't work yet with variadic args (...), so we need to convert them
-        // to a fixed pair of args (property_key, property_value) for a few select functions.
-        // This is a workaround until the runtime linking is updated to support variadic args.
-        let functions_to_modify = vec!["ov_core_set_property", "ov_compiled_model_set_property"];
-        let mut function_bindings_string = function_bindings.to_string();
-        for function in &functions_to_modify {
-            let re = Regex::new(&format!(r"(?s){function}.*?\.\.\.")).unwrap();
-            if re.is_match(&function_bindings_string) {
-                function_bindings_string = re.replace(&function_bindings_string, |caps: &regex::Captures| {
-                    caps[0].replace("...", "property_key: *const ::std::os::raw::c_char,\n        property_value: *const ::std::os::raw::c_char")
-                }).to_string();
-            }
-        }
+        let function_bindings_string = function_bindings.to_string();
 
         Self::write_functions_file(
             &output_directory.join(FUNCTIONS_FILE),
@@ -221,6 +208,10 @@ impl CodegenCommand {
             .header(header_file.as_ref().to_string_lossy())
             .clang_arg(format!("-I{}", include_directory.display()))
             .allowlist_function("ov_.*")
+            // These variadic APIs have handwritten one-property bridges. Rewriting
+            // their varargs as fixed C parameters breaks the Apple ARM64 ABI.
+            .blocklist_function("ov_core_set_property")
+            .blocklist_function("ov_compiled_model_set_property")
             .blocklist_type("__uint8_t")
             .blocklist_type("__int64_t")
             .size_t_is_usize(true)

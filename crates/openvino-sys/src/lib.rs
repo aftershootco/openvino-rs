@@ -41,6 +41,9 @@ mod linking;
 mod generated;
 pub use generated::*;
 
+mod properties;
+pub use properties::{ov_compiled_model_set_property, ov_core_set_property};
+
 /// Contains extra utilities for finding and loading the OpenVINO shared libraries.
 pub mod library {
     use std::path::PathBuf;
