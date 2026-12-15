@@ -57,7 +57,7 @@ pub use node::Node;
 pub use partial_shape::PartialShape;
 pub use property::{PropertyKey, RwPropertyKey};
 pub use rank::Rank;
-pub use request::InferRequest;
+pub use request::{InferRequest, ProfilingInfo, ProfilingStatus};
 pub use resize_algorithm::ResizeAlgorithm;
 pub use shape::Shape;
 pub use tensor::Tensor;
