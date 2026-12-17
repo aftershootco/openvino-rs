@@ -6,7 +6,7 @@ use openvino_sys::{ov_status_e, ov_version_t};
 ///
 /// Panics if no OpenVINO library can be found.
 pub fn version() -> Version {
-    openvino_sys::load().expect("to have an OpenVINO shared library available");
+    openvino_sys::library::load().expect("to have an OpenVINO shared library available");
     let mut ov_version = openvino_sys::ov_version_t {
         buildNumber: std::ptr::null(),
         description: std::ptr::null(),
